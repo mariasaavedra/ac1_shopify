@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "ac1_campaign": {
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "time_remaining": "Time Remaining"
+  },
   "ac1_cards": {
     "add_to_cart": "Add to Cart",
     "select_size": "Select size",

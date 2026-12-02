@@ -36,7 +36,8 @@
             "padding-inline-start": 0,
             "padding-inline-end": 0
           },
-          "blocks": {}
+          "blocks": {},
+          "disabled": true
         },
         "button_H9gpTf": {
           "type": "button",
@@ -51,12 +52,26 @@
             "width_mobile": "fit-content",
             "custom_width_mobile": 100
           },
+          "blocks": {},
+          "disabled": true
+        },
+        "ac1_cyber_week": {
+          "type": "ac1-cyber-week",
+          "name": "Cyber Week countdown",
+          "settings": {
+            "campaign_title": "Cyber Week",
+            "offer": "30-70% OFF",
+            "ends_at": "2026-12-04T23:35:55Z",
+            "button_label": "SHOP ALL →",
+            "link": "shopify://collections/all"
+          },
           "blocks": {}
         }
       },
       "block_order": [
         "text_YLPk4p",
-        "button_H9gpTf"
+        "button_H9gpTf",
+        "ac1_cyber_week"
       ],
       "name": "t:names.hero",
       "settings": {
