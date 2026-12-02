@@ -34,7 +34,8 @@
     {%- render 'stylesheets' -%}
     {%- render 'fonts' -%}
     {%- render 'scripts' -%}
-    {% if request.page_type == 'collection' and collection.handle == 'oversized-hoodies' %}
+    {% assign ac1_collection_handles = 'all,shirts,oversized-hoodies,athletic-tees,headwear' | split: ',' %}
+    {% if request.page_type == 'collection' and ac1_collection_handles contains collection.handle %}
       {{ 'ac1-collection-cards.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'ac1-collection-cards.js' | asset_url }}" type="module"></script>
     {% endif %}

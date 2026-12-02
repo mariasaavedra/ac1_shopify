@@ -22,7 +22,7 @@ class AC1CardPurchase extends Component {
     const { signal } = this.controller;
     queueMicrotask(() => {
       if (signal.aborted) return;
-      this.trigger = this.querySelector('[data-open-sizes]');
+      this.trigger = this.querySelector('[data-open-sizes], [data-direct-add]');
       this.picker = this.querySelector('[popover]');
       this.status = this.querySelector('[data-purchase-status]');
       this.error = this.querySelector('[data-purchase-error]');
@@ -103,8 +103,10 @@ class AC1CardPurchase extends Component {
   };
 
   close() {
-    if (this.picker.matches(':popover-open')) this.picker.hidePopover();
-    this.trigger.setAttribute('aria-expanded', 'false');
+    if (this.picker) {
+      if (this.picker.matches(':popover-open')) this.picker.hidePopover();
+      this.trigger.setAttribute('aria-expanded', 'false');
+    }
     this.trigger.focus({ preventScroll: true });
   }
 
@@ -139,7 +141,7 @@ class AC1CardPurchase extends Component {
     this.busy = busy;
     this.trigger.disabled = busy;
     this.trigger.textContent = busy ? this.dataset.adding : this.label;
-    this.picker.setAttribute('aria-busy', String(busy));
+    this.picker?.setAttribute('aria-busy', String(busy));
     this.querySelectorAll('button[type="submit"]').forEach(button => {
       button.disabled = busy || button.dataset.available !== 'true';
     });

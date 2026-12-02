@@ -1,16 +1,22 @@
 {% doc %}
-  Renders the collection card size picker and mobile photo control template.
+  Renders the collection card purchase controls and mobile photo control template.
   @param {product} product - The product displayed by the card.
   @param {string} instance_id - The unique product card identifier.
 {% enddoc %}
 
 {% liquid
   assign option_name = product.options.first | downcase
-  assign supports_size_picker = false
-  if product.options.size == 1 and option_name == 'size' and product.variants.size <= 50
+  assign supports_variant_picker = false
+  if product.options.size == 1 and product.variants.size <= 50
     unless product.requires_selling_plan
-      assign supports_size_picker = true
+      assign supports_variant_picker = true
     endunless
+  endif
+  assign picker_title = 'ac1_cards.select_option'
+  if option_name == 'size'
+    assign picker_title = 'ac1_cards.select_size'
+  elsif option_name == 'denominations'
+    assign picker_title = 'ac1_cards.select_amount'
   endif
   assign picker_id = instance_id | append: '-sizes'
   assign form_id = instance_id | append: '-form'
@@ -26,7 +32,26 @@
   data-next-photo="{{ 'ac1_cards.next_photo' | t | escape }}"
 >
   <template data-photo-chevron>{{ 'icon-caret.svg' | inline_asset_content }}</template>
-  {% if supports_size_picker %}
+  {% if product.has_only_default_variant and product.requires_selling_plan == false %}
+    {% assign variant = product.variants.first %}
+    {% form 'product', product, id: form_id %}
+      <input type="hidden" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}">
+      <button
+        type="submit"
+        class="ac1-add-button"
+        name="id"
+        value="{{ variant.id }}"
+        data-direct-add
+        data-available="{{ variant.available }}"
+        data-quantity="{{ variant.quantity_rule.min | default: 1 }}"
+        {% unless variant.available %}disabled{% endunless %}
+      >
+        {% if variant.available %}{{ 'ac1_cards.add_to_cart' | t }}{% else %}{{ 'ac1_cards.sold_out' | t }}{% endif %}
+      </button>
+    {% endform %}
+    <p class="ac1-size-error" data-purchase-error role="alert" hidden></p>
+    <span class="visually-hidden" data-purchase-status role="status" aria-live="polite"></span>
+  {% elsif supports_variant_picker %}
     <button
       type="button"
       class="ac1-add-button"
@@ -46,7 +71,7 @@
       aria-labelledby="{{ picker_id }}-title"
     >
       <div class="ac1-size-picker__heading">
-        <span id="{{ picker_id }}-title">{{ 'ac1_cards.select_size' | t }}</span>
+        <span id="{{ picker_id }}-title">{{ picker_title | t }}</span>
         <button type="button" class="ac1-size-close" data-close-sizes aria-label="{{ 'ac1_cards.close_sizes' | t | escape }}">
           <span class="svg-wrapper">{{ 'icon-close.svg' | inline_asset_content }}</span>
         </button>

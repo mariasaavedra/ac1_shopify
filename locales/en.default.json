@@ -11,6 +11,8 @@
   "ac1_cards": {
     "add_to_cart": "Add to Cart",
     "select_size": "Select size",
+    "select_option": "Select an option",
+    "select_amount": "Select amount",
     "close_sizes": "Close size picker",
     "sold_out": "Sold out",
     "adding": "Adding…",
