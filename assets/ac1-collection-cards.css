@@ -108,5 +108,5 @@ ac1-card-purchase {
   .card-gallery .ac1-mobile-photos .slideshow-control:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
 
   
-  .card-gallery:has(.ac1-mobile-photos) .product-badges--top-right { top: 44px; }
+  .card-gallery:has(.ac1-mobile-photos) :is(.product-badges--top-left, .product-badges--top-right) { top: 44px; }
 }
