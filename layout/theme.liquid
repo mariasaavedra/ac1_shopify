@@ -34,6 +34,10 @@
     {%- render 'stylesheets' -%}
     {%- render 'fonts' -%}
     {%- render 'scripts' -%}
+    {% if request.page_type == 'collection' and collection.handle == 'oversized-hoodies' %}
+      {{ 'ac1-collection-cards.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'ac1-collection-cards.js' | asset_url }}" type="module"></script>
+    {% endif %}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-schemes' -%}
 

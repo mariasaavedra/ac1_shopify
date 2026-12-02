@@ -146,6 +146,10 @@
     "
   >
     {{ children }}
+    {% if request.page_type == 'collection' and collection.handle == 'oversized-hoodies' and product != blank %}
+      {% assign purchase_id = 'ac1-' | append: product_card_id %}
+      {% render 'ac1-card-purchase', product: product, instance_id: purchase_id %}
+    {% endif %}
   </div>
 </product-card>
 {%- if settings.transition_to_main_product -%}

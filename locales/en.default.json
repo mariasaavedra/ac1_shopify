@@ -8,6 +8,18 @@
  * ------------------------------------------------------------
  */
 {
+  "ac1_cards": {
+    "add_to_cart": "Add to Cart",
+    "select_size": "Select size",
+    "close_sizes": "Close size picker",
+    "sold_out": "Sold out",
+    "adding": "Adding…",
+    "added": "Added to Cart",
+    "add_error": "Could not confirm the addition. Check your cart before trying again.",
+    "choose_options": "Choose options",
+    "previous_photo": "Previous product photo",
+    "next_photo": "Next product photo"
+},
   "accessibility": {
     "account": "Account",
     "cart": "Cart",
