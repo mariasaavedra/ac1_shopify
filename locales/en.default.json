@@ -53,6 +53,7 @@
     "find_country": "Find country"
   },
   "actions": {
+    "shop_all": "Shop All",
     // Quick add button on product cards, shortened version of add to cart
     "add": "Add",
     "add_to_cart": "Add to cart",

@@ -95,12 +95,31 @@
           class="menu-drawer__menu has-submenu"
           role="list"
         >
+          {% assign mobile_menu_offset = 0 %}
+          {% if data_header_drawer_type == 'mobile-drawer' %}
+            {% assign mobile_menu_offset = 1 %}
+            <li
+              style="--menu-drawer-animation-index: 1;"
+              class="desktop:hidden {% if block_settings.drawer_accordion %}menu-drawer__list-item--deep{% else %}menu-drawer__list-item--flat{% endif %}{% if block_settings.drawer_dividers %} menu-drawer__list-item--divider{% endif %}"
+            >
+              <a
+                id="HeaderDrawer-shop-all"
+                href="{{ routes.all_products_collection_url }}"
+                class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if request.path == routes.all_products_collection_url %} menu-drawer__menu-item--active{% endif %}"
+                {% if request.path == routes.all_products_collection_url %}
+                  aria-current="page"
+                {% endif %}
+              >
+                <span class="menu-drawer__menu-item-text wrap-text">{{ 'actions.shop_all' | t }}</span>
+              </a>
+            </li>
+          {% endif %}
           {%- comment -%}
             Handle menus with fewer than 3 levels of links
           {%- endcomment -%}
           {% if linklist.levels < 3 %}
             {% assign first_accordion_open = false %}
-            {% assign animation_index = 0 %}
+            {% assign animation_index = mobile_menu_offset %}
             {%- for link in linklist.links -%}
               {% assign animation_index = animation_index | plus: 1 %}
               <li
@@ -246,7 +265,7 @@
             {%- comment -%}
               Handle menus with 3 levels of links
             {%- endcomment -%}
-            {% assign animation_index = 0 %}
+            {% assign animation_index = mobile_menu_offset %}
             {%- for link in linklist.links -%}
               {% assign animation_index = animation_index | plus: 1 %}
               <li

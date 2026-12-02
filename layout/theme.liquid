@@ -4,6 +4,16 @@
   lang="{{ request.locale.iso_code }}"
 >
   <head>
+    <script>
+      history.scrollRestoration = 'manual';
+      window.addEventListener('pageshow', () => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        document.querySelectorAll('main, [scroll-lock], .predictive-search-form__content, .menu-drawer').forEach(element => {
+          element.scrollTop = 0;
+          element.scrollLeft = 0;
+        });
+      });
+    </script>
     {%- if settings.favicon != blank -%}
       <link
         rel="icon"
