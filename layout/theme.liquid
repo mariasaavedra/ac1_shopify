@@ -34,8 +34,16 @@
     {%- render 'stylesheets' -%}
     {%- render 'fonts' -%}
     {%- render 'scripts' -%}
-    {% assign ac1_collection_handles = 'all,shirts,oversized-hoodies,athletic-tees,headwear' | split: ',' %}
-    {% if request.page_type == 'collection' and ac1_collection_handles contains collection.handle %}
+    {% liquid
+      assign ac1_collection_handles = 'all,shirts,oversized-hoodies,athletic-tees,headwear' | split: ','
+      assign ac1_cards_enabled = false
+      if request.page_type == 'index'
+        assign ac1_cards_enabled = true
+      elsif request.page_type == 'collection' and ac1_collection_handles contains collection.handle
+        assign ac1_cards_enabled = true
+      endif
+    %}
+    {% if ac1_cards_enabled %}
       {{ 'ac1-collection-cards.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'ac1-collection-cards.js' | asset_url }}" type="module"></script>
     {% endif %}
