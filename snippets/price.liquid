@@ -17,6 +17,7 @@
   assign show_compare_price = false
   if compare_at_price > price
     assign show_compare_price = true
+    assign discount_percent = compare_at_price | minus: price | times: 100.0 | divided_by: compare_at_price | round
   endif
 
   if product_resource == blank
@@ -41,16 +42,17 @@
   endif
 -%}
 
-<div ref="priceContainer">
+<div ref="priceContainer" class="ac1-price{% if show_compare_price %} ac1-price--sale{% endif %}">
   {% if show_sale_price_first == false and show_compare_price %}
-    <span role="group">
+    <span class="ac1-price__regular" role="group">
       <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
       <span class="compare-at-price">{{- compare_at_price -}}</span>
+      <span class="ac1-price__discount">{{ 'ac1_cards.discount_badge' | t: percent: discount_percent }}</span>
     </span>
   {% endif %}
 
   {% if show_compare_price %}
-    <span role="group">
+    <span class="ac1-price__sale" role="group">
       <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
       <span class="price">{{ price | default: '&nbsp;' }}</span>
     </span>
@@ -59,9 +61,10 @@
   {% endif %}
 
   {% if show_sale_price_first == true and show_compare_price %}
-    <span role="group">
+    <span class="ac1-price__regular" role="group">
       <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
       <span class="compare-at-price">{{- compare_at_price -}}</span>
+      <span class="ac1-price__discount">{{ 'ac1_cards.discount_badge' | t: percent: discount_percent }}</span>
     </span>
   {% endif %}
   {%- if selected_variant.unit_price and show_unit_price %}
@@ -77,3 +80,52 @@
     {% render 'unit-price', price: unit_price, measurement: selected_variant.unit_price_measurement %}
   {%- endif -%}
 </div>
+
+{% stylesheet %}
+  .ac1-price__discount {
+    display: none;
+  }
+
+  product-card .ac1-price--sale {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  product-card .ac1-price__regular {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    order: 0;
+  }
+
+  product-card .ac1-price__discount {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 5px;
+    border-radius: 2px;
+    background-color: #c62828;
+    color: #fff;
+    font-size: max(10px, 0.72em);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  product-card .ac1-price__sale {
+    order: 1;
+    line-height: 1.2;
+  }
+
+  product-card .ac1-price__sale .price {
+    font-size: 1.45em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  product-card .ac1-price--sale .unit-price {
+    order: 2;
+  }
+{% endstylesheet %}

@@ -26,7 +26,8 @@
     "add_error": "Could not confirm the addition. Check your cart before trying again.",
     "choose_options": "Choose options",
     "previous_photo": "Previous product photo",
-    "next_photo": "Next product photo"
+    "next_photo": "Next product photo",
+    "discount_badge": "-{{ percent }}% OFF"
 },
   "accessibility": {
     "account": "Account",
