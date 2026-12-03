@@ -27,7 +27,7 @@
   {%- endif -%}
 
   {%- if product.available and product.template_suffix == 'default-prod-w-lowstock' -%}
-    <div class="product-badges__badge product-badges__badge--rectangle" style="background-color: #FFE765; color: #181818;">
+    <div class="product-badges__badge product-badges__badge--rectangle product-badges__badge--low-stock" style="background-color: #FFE765; color: #181818;">
       LOW STOCK
     </div>
   {%- endif -%}
@@ -82,5 +82,10 @@
   .product-badges__badge--rectangle {
     padding-block: var(--badge-rectangle-padding-block);
     padding-inline: var(--badge-rectangle-padding-inline);
+  }
+
+  .product-badges__badge--low-stock {
+    transform: scale(0.5);
+    transform-origin: top left;
   }
 {% endstylesheet %}
