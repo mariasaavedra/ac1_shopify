@@ -22,6 +22,12 @@ ac1-card-purchase {
   cursor: pointer;
 }
 
+/* Keep the Add to Cart button at the bottom of the card. Buttons in one row then stay level when a title wraps to a second line. */
+.product-grid__card > ac1-card-purchase {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
 .ac1-add-button:hover { background: #252525; }
 .ac1-add-button,
 .ac1-size-option,
