@@ -3,7 +3,6 @@
 
   @param {object} product - The product object.
   @param {object} settings - The theme settings object.
-  @param {boolean} [show_low_stock] - Whether to show the low-stock badge for a marked product.
 
   @example
   {% render 'product-card-badges', product: product, settings: settings %}
@@ -24,12 +23,6 @@
       "
     >
       {{ 'content.product_badge_sold_out' | t }}
-    </div>
-  {%- endif -%}
-
-  {%- if show_low_stock and product.available and product.template_suffix == 'default-prod-w-lowstock' -%}
-    <div class="product-badges__badge product-badges__badge--rectangle product-badges__badge--low-stock" style="background-color: #FFE765; color: #181818;">
-      {{ 'content.inventory_low_stock' | t }}
     </div>
   {%- endif -%}
 
@@ -85,8 +78,4 @@
     padding-inline: var(--badge-rectangle-padding-inline);
   }
 
-  .product-badges__badge--low-stock {
-    transform: scale(0.5);
-    transform-origin: top left;
-  }
 {% endstylesheet %}

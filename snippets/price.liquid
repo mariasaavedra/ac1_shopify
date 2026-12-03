@@ -42,12 +42,19 @@
   endif
 -%}
 
+{%- capture low_stock_badge -%}
+  {%- if request.page_type == 'product' and product_resource.id == product.id and product_resource.available and product_resource.template_suffix == 'default-prod-w-lowstock' -%}
+    <span class="ac1-price__low-stock">{{ 'content.inventory_low_stock' | t }}</span>
+  {%- endif -%}
+{%- endcapture -%}
+
 <div ref="priceContainer" class="ac1-price{% if show_compare_price %} ac1-price--sale{% endif %}">
   {% if show_sale_price_first == false and show_compare_price %}
     <span class="ac1-price__regular" role="group">
       <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
       <span class="compare-at-price">{{- compare_at_price -}}</span>
       <span class="ac1-price__discount">{{ 'ac1_cards.discount_badge' | t: percent: discount_percent }}</span>
+      {{ low_stock_badge }}
     </span>
   {% endif %}
 
@@ -55,6 +62,11 @@
     <span class="ac1-price__sale" role="group">
       <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
       <span class="price">{{ price | default: '&nbsp;' }}</span>
+    </span>
+  {% elsif low_stock_badge != blank %}
+    <span class="ac1-price__regular">
+      <span class="price">{{ price | default: '&nbsp;' }}</span>
+      {{ low_stock_badge }}
     </span>
   {% else %}
     <span class="price">{{ price | default: '&nbsp;' }}</span>
@@ -65,6 +77,7 @@
       <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
       <span class="compare-at-price">{{- compare_at_price -}}</span>
       <span class="ac1-price__discount">{{ 'ac1_cards.discount_badge' | t: percent: discount_percent }}</span>
+      {{ low_stock_badge }}
     </span>
   {% endif %}
   {%- if selected_variant.unit_price and show_unit_price %}
@@ -82,7 +95,8 @@
 </div>
 
 {% stylesheet %}
-  .ac1-price__discount {
+  .ac1-price__discount,
+  .ac1-price__low-stock {
     display: none;
   }
 
@@ -103,7 +117,8 @@
   }
 
   product-card .ac1-price__discount,
-  .product-information .product-details .ac1-price__discount {
+  .product-information .product-details .ac1-price__discount,
+  .product-information .product-details .ac1-price__low-stock:not(product-card *) {
     display: inline-flex;
     align-items: center;
     padding: 3px 5px;
@@ -115,6 +130,15 @@
     line-height: 1.2;
     letter-spacing: 0;
     white-space: nowrap;
+  }
+
+  .product-information .product-details .ac1-price__regular {
+    flex-wrap: wrap;
+  }
+
+  .product-information .product-details .ac1-price__low-stock:not(product-card *) {
+    background-color: #ffe765;
+    text-transform: uppercase;
   }
 
   product-card .ac1-price__sale,
