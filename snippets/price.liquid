@@ -86,21 +86,24 @@
     display: none;
   }
 
-  product-card .ac1-price--sale {
+  product-card .ac1-price--sale,
+  .product-information .product-details .ac1-price--sale {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 3px;
   }
 
-  product-card .ac1-price__regular {
+  product-card .ac1-price__regular,
+  .product-information .product-details .ac1-price__regular {
     display: flex;
     align-items: center;
     gap: 6px;
     order: 0;
   }
 
-  product-card .ac1-price__discount {
+  product-card .ac1-price__discount,
+  .product-information .product-details .ac1-price__discount {
     display: inline-flex;
     align-items: center;
     padding: 3px 5px;
@@ -114,18 +117,21 @@
     white-space: nowrap;
   }
 
-  product-card .ac1-price__sale {
+  product-card .ac1-price__sale,
+  .product-information .product-details .ac1-price__sale {
     order: 1;
     line-height: 1.2;
   }
 
-  product-card .ac1-price__sale .price {
+  product-card .ac1-price__sale .price,
+  .product-information .product-details .ac1-price__sale .price {
     font-size: 1.45em;
     font-weight: 700;
     line-height: 1.2;
   }
 
-  product-card .ac1-price--sale .unit-price {
+  product-card .ac1-price--sale .unit-price,
+  .product-information .product-details .ac1-price--sale .unit-price {
     order: 2;
   }
 {% endstylesheet %}
