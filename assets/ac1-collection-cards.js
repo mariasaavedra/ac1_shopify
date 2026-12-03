@@ -147,6 +147,24 @@ class AC1CardPurchase extends Component {
     });
   }
 
+  // Shopify bot protection can answer a background cart request with a verification page (status 429 or 403, not JSON).
+  // The cart did not receive that request, so the item is not in the cart.
+  isBlocked(response) {
+    const type = response.headers.get('content-type') || '';
+    return (response.status === 429 || response.status === 403) && !type.includes('json');
+  }
+
+  // A full page load can complete the verification. Shopify then adds the item and opens the cart page.
+  addWithPageLoad(id, quantity) {
+    const url = new URL(`${window.Shopify.routes.root}cart/add`, location.origin);
+    url.searchParams.set('id', String(id));
+    url.searchParams.set('quantity', String(quantity));
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) this.setBusy(false);
+    }, { once: true });
+    location.assign(url);
+  }
+
   async addVariant(id, quantity) {
     try {
       const sections = [...new Set([...document.querySelectorAll('cart-items-component[data-section-id]')].map(el => el.dataset.sectionId))].slice(0, 5);
@@ -156,6 +174,10 @@ class AC1CardPurchase extends Component {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ items: [{ id, quantity }], sections, sections_url: location.pathname + location.search }),
       });
+      if (this.isBlocked(response)) {
+        this.addWithPageLoad(id, quantity);
+        return;
+      }
       const result = await response.json();
       if (!response.ok || result.status) {
         throw Object.assign(new Error('Cart rejected the item'), {
