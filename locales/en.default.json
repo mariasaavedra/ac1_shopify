@@ -8,6 +8,14 @@
  * ------------------------------------------------------------
  */
 {
+  "ac1_shipping": {
+    "label": "Free shipping progress",
+    "remaining_html": "Add <strong>{{ amount }}</strong> for free shipping",
+    "remaining": "Add {{ amount }} for free shipping",
+    "unlocked": "Free shipping unlocked",
+    "progress_label": "Progress toward {{ amount }} free US shipping",
+    "terms": "{{ amount }} minimum · US shipping only"
+  },
   "ac1_campaign": {
     "hours": "Hours",
     "minutes": "Minutes",

@@ -57,6 +57,8 @@
             </button>
           </div>
 
+          {% render 'ac1-cart-shipping' %}
+
           <div
             class="cart-drawer__content motion-reduce"
             aria-label="{{ 'accessibility.cart' | t }}"
@@ -97,14 +99,11 @@
             </button>
           </div>
 
-          <div class="cart-drawer__note">
-            <h5>-</h5>
-          </div>
+          {% render 'ac1-cart-shipping' %}
 
           <div
             class="cart-drawer__content motion-reduce"
             aria-label="{{ 'accessibility.cart' | t }}"
-            style="--header-height: 60px;"
           >
             <scroll-hint
               class="cart-drawer__items"
@@ -145,6 +144,7 @@
   }
 
   .cart-drawer__header {
+    flex-shrink: 0;
     background-color: var(--color-background);
     display: flex;
     align-items: center;
@@ -161,26 +161,6 @@
     }
   }
 
-  .cart-drawer__note {
-    background-color: var(--color-background);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding-top: 0;
-    border-bottom: var(--style-border-width) solid none;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin: 1rem 0;
-
-    @media screen and (min-width: 750px) {
-      padding: var(--cart-drawer-padding-desktop);
-      padding-top: 0;
-      margin-bottom: 1rem;
-    }
-  }
-
   .cart-drawer__dialog {
     overflow: hidden;
   }
@@ -190,13 +170,25 @@
     overflow: hidden;
   }
 
-  .cart-drawer__content {
-    height: calc(100% - var(--header-height));
+  .cart-drawer__dialog .cart-drawer__content {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
+  .cart-drawer__dialog .cart-drawer__items {
+    min-height: 0;
+  }
+
+  .cart-drawer__dialog:not(.cart-drawer--empty) .cart-drawer__items {
+    padding-block-start: 24px;
+  }
+
   .cart-drawer__summary {
+    flex-shrink: 0;
     background-color: var(--color-background);
     position: sticky;
     bottom: 0;

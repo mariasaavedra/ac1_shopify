@@ -1,0 +1,129 @@
+{%- doc -%}
+  Renders AC1's $200 domestic free-shipping progress from the current Shopify cart.
+{%- enddoc -%}
+
+{%- liquid
+  assign shipping_threshold = 20000
+  assign show_shipping_progress = false
+  if localization.country.iso_code == 'US' and cart.currency.iso_code == 'USD' and cart.total_discount == 0
+    if cart.empty? or cart.requires_shipping
+      assign show_shipping_progress = true
+    endif
+  endif
+
+  assign shipping_subtotal = cart.total_price | at_least: 0
+  assign shipping_remaining = shipping_threshold | minus: shipping_subtotal | at_least: 0
+  assign shipping_progress = shipping_subtotal | times: 100.0 | divided_by: shipping_threshold | at_most: 100
+  assign shipping_value = shipping_subtotal | at_most: shipping_threshold | divided_by: 100.0
+  assign shipping_max = shipping_threshold | divided_by: 100
+  assign shipping_minimum = shipping_threshold | money_without_trailing_zeros
+  assign shipping_remaining_money = shipping_remaining | money
+-%}
+
+{%- if show_shipping_progress -%}
+  <section
+    class="ac1-cart-shipping{% if shipping_remaining == 0 %} ac1-cart-shipping--unlocked{% endif %}"
+    aria-label="{{ 'ac1_shipping.label' | t | escape }}"
+    data-shipping-threshold="{{ shipping_threshold }}"
+    data-shipping-subtotal="{{ shipping_subtotal }}"
+  >
+    <p class="ac1-cart-shipping__message" role="status" aria-live="polite" aria-atomic="true">
+      {%- if shipping_remaining == 0 -%}
+        <span aria-hidden="true">✓</span>
+        {{ 'ac1_shipping.unlocked' | t }}
+      {%- else -%}
+        {{ 'ac1_shipping.remaining_html' | t: amount: shipping_remaining_money }}
+      {%- endif -%}
+    </p>
+    <div
+      class="ac1-cart-shipping__track"
+      role="progressbar"
+      aria-label="{{ 'ac1_shipping.progress_label' | t: amount: shipping_minimum | escape }}"
+      aria-valuemin="0"
+      aria-valuemax="{{ shipping_max }}"
+      aria-valuenow="{{ shipping_value }}"
+      {% if shipping_remaining == 0 %}
+        aria-valuetext="{{ 'ac1_shipping.unlocked' | t | escape }}"
+      {% else %}
+        aria-valuetext="{{ 'ac1_shipping.remaining' | t: amount: shipping_remaining_money | escape }}"
+      {% endif %}
+    >
+      <span class="ac1-cart-shipping__fill" style="width: {{ shipping_progress }}%;"></span>
+    </div>
+    <p class="ac1-cart-shipping__terms">{{ 'ac1_shipping.terms' | t: amount: shipping_minimum }}</p>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .ac1-cart-shipping {
+    flex-shrink: 0;
+    padding: 18px var(--padding-xl) 17px;
+    border-block: 1px solid #e7e7e7;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .ac1-cart-shipping__message {
+    margin: 0 0 14px;
+    font-family: var(--font-body--family);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: -0.2px;
+  }
+
+  .ac1-cart-shipping__message strong {
+    font-weight: 700;
+  }
+
+  .ac1-cart-shipping__track {
+    height: 5px;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #dbeee5;
+  }
+
+  .ac1-cart-shipping__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #148768;
+    transition: width 0.25s ease;
+  }
+
+  .ac1-cart-shipping__terms {
+    margin: 10px 0 0;
+    color: rgb(var(--color-foreground-rgb) / 65%);
+    font-family: var(--font-body--family);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .ac1-cart-shipping--unlocked .ac1-cart-shipping__message {
+    color: #147556;
+  }
+
+  .ac1-cart-shipping--unlocked .ac1-cart-shipping__message > span {
+    margin-inline-end: 7px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ac1-cart-shipping {
+      padding: 19px var(--padding-2xl) 18px;
+    }
+  }
+
+  @media screen and (max-width: 359px) {
+    .ac1-cart-shipping__message {
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ac1-cart-shipping__fill {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
