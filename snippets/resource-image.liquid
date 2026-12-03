@@ -9,6 +9,7 @@
   @param {string} parent_block_id - Parent block ID for CSS targeting
   @param {object} block_settings - Block settings object
   @param {object} [section_settings] - Section settings for layout-aware sizing
+  @param {object} [section] - The containing section, including its page position
   @param {string} [block_attributes] - Block shopify attributes for theme editor
 
   @example
@@ -92,7 +93,12 @@
     endcase
   endif
 
-  assign widths = '240, 352, 832, 1200, 1600, 1920, 2560, 3840'
+  assign defer_image = false
+  if section.index > 2
+    assign loading = 'lazy'
+    assign defer_image = true
+  endif
+  assign widths = '240, 352, 480, 600, 750, 832, 1000, 1200, 1600, 1920, 2560, 3840'
 
   # Generate placeholder info based on content type
   if content_type == 'articles'
@@ -149,11 +155,12 @@
       {% render 'overlay', settings: block_settings %}
     {%- endif -%}
 
-    {{
+    {% capture image_markup %}{{
       image_resource
       | image_url: width: 3840
       | image_tag: widths: widths, class: 'image-block__image', sizes: sizes, loading: loading
-    }}
+    }}{% endcapture %}
+    {% render 'ac1-deferred-image', image_markup: image_markup, defer_image: defer_image %}
   </div>
 {% else %}
   <div

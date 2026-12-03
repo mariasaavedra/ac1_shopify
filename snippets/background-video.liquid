@@ -11,6 +11,7 @@
 %}
 
 {%- if background_video != blank -%}
+  <script src="{{ 'video-background.js' | asset_url }}" type="module" fetchpriority="low"></script>
   <video-background-component
     class="{{ video_classes }}"
   >

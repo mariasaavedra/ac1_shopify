@@ -1,0 +1,17 @@
+{%- doc -%}
+  Defers a responsive image until it is near the viewport or selected in a gallery.
+
+  @param {string} image_markup - The complete image_tag output.
+  @param {boolean} [defer_image] - Whether to defer the image request.
+{%- enddoc -%}
+
+{%- if defer_image and request.design_mode == false -%}
+  {{- image_markup
+    | replace: 'srcset="', 'data-ac1-srcset="'
+    | replace: 'src="', 'data-ac1-src="'
+    | replace: '<img ', '<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" '
+  -}}
+  <noscript>{{ image_markup }}</noscript>
+{%- else -%}
+  {{- image_markup -}}
+{%- endif -%}

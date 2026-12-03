@@ -11,13 +11,14 @@
   @param {object} [selected_product] - The currently selected product.
   @param {boolean} [first_3d_model] - Indicates if this is the first 3D model.
   @param {boolean} [is_main_product_media] - Indicates if this is the main product image.
+  @param {boolean} [defer_image] - Defers the image until it approaches the viewport or is selected.
 
   @example
   {% render 'product-media', media: media, preview_image_only: false, loading: 'lazy' %}
 {%- enddoc -%}
 
 {% liquid
-  assign widths = widths | default: '240, 352, 832, 1200, 1600, 1920, 2560, 3840'
+  assign widths = widths | default: '240, 352, 480, 600, 750, 832, 1000, 1200, 1600, 1920, 2560, 3840'
 %}
 
 <div
@@ -33,7 +34,7 @@
     endif
     assign focal_point_style = '--focal-point: ' | append: media.presentation.focal_point | append: ';'
   %}
-  {{
+  {% capture image_markup %}{{
     media.preview_image
     | image_url: width: 3840
     | image_tag:
@@ -46,7 +47,8 @@
       data_max_resolution: high_res_url,
       fetchpriority: fetch_priority,
       style: focal_point_style
-  }}
+  }}{% endcapture %}
+  {% render 'ac1-deferred-image', image_markup: image_markup, defer_image: defer_image %}
 
   {% unless preview_image_only %}
     {%- case media.media_type -%}

@@ -12,6 +12,7 @@ import {
 } from '@theme/utilities';
 import { Scroller, scrollIntoView } from '@theme/scrolling';
 import { SlideshowSelectEvent } from '@theme/events';
+import { loadImages } from '@theme/ac1-image-loading';
 
 // The threshold for determining visibility of slides.
 const SLIDE_VISIBLITY_THRESHOLD = 0.7;
@@ -166,6 +167,8 @@ export class Slideshow extends Component {
     let index = requestedIndex;
     if (requestedIndex < 0) index = lastIndex;
     else if (requestedIndex > lastIndex) index = 0;
+
+    loadImages(slides[index]);
 
     const isAdjacentSlide = Math.abs(index - current) <= 1 && requestedIndex >= 0 && requestedIndex <= lastIndex;
     const { visibleSlides } = this;

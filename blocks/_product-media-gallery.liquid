@@ -294,6 +294,14 @@
 >
   {% capture slides %}
     {% for media in sorted_media %}
+      {% liquid
+        assign media_loading = 'lazy'
+        assign defer_image = true
+        if forloop.first
+          assign media_loading = 'eager'
+          assign defer_image = false
+        endif
+      %}
       {% capture children %}
         {%- liquid
             if needs_both_sizes and forloop.first
@@ -304,10 +312,10 @@
         -%}
         {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
           <div class="product-media-constraint-wrapper">
-            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, defer_image: defer_image -%}
           </div>
         {% else %}
-          {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+          {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, defer_image: defer_image -%}
         {% endif %}
       {% endcapture %}
       {% capture class %}
@@ -383,6 +391,12 @@
       data-testid="media-gallery-grid"
     >
       {% for media in sorted_media %}
+        {% liquid
+          assign media_loading = 'lazy'
+          if forloop.first
+            assign media_loading = 'eager'
+          endif
+        %}
         <li
           ref="media[]"
           class="{{ product_media_container_class }} product-media-container--{{ media.media_type }}"
@@ -410,10 +424,10 @@
           -%}
           {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
             <div class="product-media-constraint-wrapper">
-              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading -%}
             </div>
           {% else %}
-            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading -%}
           {% endif %}
         </li>
       {% endfor %}

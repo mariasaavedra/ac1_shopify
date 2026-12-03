@@ -34,6 +34,32 @@
     assign image_sizes = sizes_attribute | strip
   endif
 
+  assign mobile_columns = section.settings.mobile_columns | default: 2 | plus: 0
+  if section.settings.mobile_product_card_size == 'large'
+    assign mobile_columns = 1
+  endif
+  assign mobile_width = 100.0 | divided_by: mobile_columns | append: 'vw'
+  assign mobile_sizes = ', ' | append: mobile_width
+  assign image_sizes = image_sizes | replace: ', 100vw', mobile_sizes
+
+  assign card_loading = 'lazy'
+  assign card_priority = false
+  assign initial_products = '' | split: ','
+  if request.page_type == 'collection'
+    assign initial_products = collection.products | slice: 0, 6
+  elsif request.page_type == 'index' and section.index <= 2
+    assign initial_products = section.settings.collection.products | slice: 0, 4
+  endif
+  for initial_product in initial_products
+    if initial_product.id == product.id
+      assign card_loading = 'eager'
+      if forloop.first and request.page_type == 'collection'
+        assign card_priority = true
+      endif
+      break
+    endif
+  endfor
+
   assign ratio = '1'
   case block_settings.image_ratio
     when 'landscape'
@@ -141,7 +167,9 @@
       capture slides
         for media in media_list_to_show
           assign loading = 'lazy'
-          assign sizes = 'auto, ' | append: image_sizes
+          assign sizes = image_sizes
+          assign defer_image = true
+          assign is_primary_image = false
 
           assign hidden = false
           assign attributes = ''
@@ -175,9 +203,12 @@
             continue
           endif
 
-          if forloop.first and section.index == null or section.index < 5
-            assign loading = 'eager'
-            assign sizes = image_sizes
+          if forloop.first
+            assign loading = card_loading
+            assign is_primary_image = card_priority
+            if card_loading == 'eager'
+              assign defer_image = false
+            endif
           endif
 
           assign class = 'product-media-container media-fit product-media-container--[media_type]' | replace: '[media_type]', media.media_type
@@ -186,7 +217,7 @@
           endif
 
           capture slideshow_children
-            render 'product-media', media: media, sizes: sizes, loading: loading, preview_image_only: true
+            render 'product-media', media: media, sizes: sizes, loading: loading, preview_image_only: true, defer_image: defer_image, is_main_product_media: is_primary_image
           endcapture
 
           render 'slideshow-slide', slide_id: media.id, index: forloop.index, hidden: hidden, class: class, attributes: attributes, children: slideshow_children, media_fit: media_fit
