@@ -561,9 +561,21 @@
       window.ProductModel.loadShopifyXR();
     </script>
   {%- endif -%}
+  {%- if request.page_type == 'product' and selected_product.id == product.id and selected_product.available and selected_product.template_suffix == 'default-prod-w-lowstock' -%}
+    <div class="ac1-product-stock-badge">
+      {% render 'product-card-badges', product: selected_product, settings: settings, show_low_stock: true %}
+    </div>
+  {%- endif -%}
 </media-gallery>
 
 {% stylesheet %}
+  .ac1-product-stock-badge {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
   .dialog-zoomed-gallery {
     cursor: zoom-out;
   }
