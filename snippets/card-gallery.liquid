@@ -44,21 +44,28 @@
 
   assign card_loading = 'lazy'
   assign card_priority = false
-  assign initial_products = '' | split: ','
+  # The slice filter returned no products for a product list, so no card image was eager.
+  # A for loop with a limit reads the first products of the list directly.
+  assign initial_products = null
+  assign initial_limit = 0
   if request.page_type == 'collection'
-    assign initial_products = collection.products | slice: 0, 6
+    assign initial_products = collection.products
+    assign initial_limit = 6
   elsif request.page_type == 'index' and section.index <= 2
-    assign initial_products = section.settings.collection.products | slice: 0, 4
+    assign initial_products = section.settings.collection.products
+    assign initial_limit = 4
   endif
-  for initial_product in initial_products
-    if initial_product.id == product.id
-      assign card_loading = 'eager'
-      if forloop.first and request.page_type == 'collection'
-        assign card_priority = true
+  if initial_limit > 0
+    for initial_product in initial_products limit: initial_limit
+      if initial_product.id == product.id
+        assign card_loading = 'eager'
+        if forloop.first and request.page_type == 'collection'
+          assign card_priority = true
+        endif
+        break
       endif
-      break
-    endif
-  endfor
+    endfor
+  endif
 
   assign ratio = '1'
   case block_settings.image_ratio
