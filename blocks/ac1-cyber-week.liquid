@@ -1,7 +1,12 @@
 {% liquid
   assign deadline_seconds = block.settings.ends_at | date: '%s' | plus: 0
   assign now_seconds = 'now' | date: '%s' | plus: 0
+  assign repeat_seconds = 24300
   assign remaining = deadline_seconds | minus: now_seconds | at_least: 0
+  if deadline_seconds > 0 and remaining == 0
+    assign elapsed_in_cycle = now_seconds | minus: deadline_seconds | modulo: repeat_seconds
+    assign remaining = repeat_seconds | minus: elapsed_in_cycle
+  endif
   assign hours = remaining | divided_by: 3600
   assign minutes = remaining | modulo: 3600 | divided_by: 60
   assign seconds = remaining | modulo: 60
@@ -10,6 +15,7 @@
 <ac1-cyber-week
   class="ac1-campaign"
   data-deadline="{{ deadline_seconds | times: 1000 }}"
+  data-repeat-seconds="{{ repeat_seconds }}"
   {{ block.shopify_attributes }}
 >
   <h1 class="ac1-campaign__heading">
@@ -159,7 +165,7 @@
 
 {% javascript %}
   class AC1CyberWeek extends HTMLElement {
-    static observedAttributes = ['data-deadline'];
+    static observedAttributes = ['data-deadline', 'data-repeat-seconds'];
 
     connectedCallback() {
       this.controller?.abort();
@@ -187,6 +193,7 @@
     start = () => {
       this.stop();
       this.deadline = Number(this.dataset.deadline);
+      this.repeatMilliseconds = Number(this.dataset.repeatSeconds) * 1000;
       if (!this.digits?.every(Boolean)) return;
       if (this.renderTime()) {
         this.interval = window.setInterval(() => {
@@ -201,8 +208,12 @@
     }
 
     renderTime() {
-      const deadline = Number.isFinite(this.deadline) ? this.deadline : 0;
-      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      const deadline = Number.isFinite(this.deadline) && this.deadline > 0 ? this.deadline : 0;
+      let remainingMilliseconds = deadline - Date.now();
+      if (deadline > 0 && remainingMilliseconds <= 0 && Number.isFinite(this.repeatMilliseconds) && this.repeatMilliseconds > 0) {
+        remainingMilliseconds = this.repeatMilliseconds - ((-remainingMilliseconds) % this.repeatMilliseconds);
+      }
+      const remaining = Math.max(0, Math.ceil(remainingMilliseconds / 1000));
       const values = [Math.floor(remaining / 3600), Math.floor((remaining % 3600) / 60), remaining % 60];
       this.digits.forEach((element, index) => {
         const value = String(values[index]).padStart(2, '0');
@@ -223,7 +234,7 @@
   "settings": [
     { "type": "text", "id": "campaign_title", "label": "Campaign title", "default": "Cyber Week" },
     { "type": "text", "id": "offer", "label": "Offer", "default": "30-70% OFF" },
-    { "type": "text", "id": "ends_at", "label": "Countdown end time", "info": "Use an ISO 8601 timestamp with timezone. The countdown uses this same deadline for everyone and stays at zero after it expires." },
+    { "type": "text", "id": "ends_at", "label": "Countdown end time", "info": "Use an ISO 8601 timestamp with timezone. Everyone shares this first deadline. After it expires, the countdown repeats every 6 hours and 45 minutes, including after a page refresh." },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "SHOP ALL →" },
     { "type": "url", "id": "link", "label": "Button link" }
   ],
